@@ -160,7 +160,7 @@ def stats_disponibles(db):
 
 
 def outil_retards_aeroports(n, ordre):
-    # Lit stats_airport, calcul?e par le module retards (membre 2)
+    # Lit stats_airport, calculée par le module retards (membre 2)
     db = config.get_mongo()
     if not stats_disponibles(db):
         return MESSAGE_STATS
@@ -180,13 +180,13 @@ def outil_retards_aeroports(n, ordre):
     lignes = list(db.stats_airport.aggregate(pipeline))
     qualite = "les plus en retard" if sens == -1 else "les plus ponctuels"
     return {
-        "titre": f"Les {n} a?roports {qualite} au d?part (a?roports avec au moins 5 000 vols)",
+        "titre": f"Les {n} aéroports {qualite} au départ (aéroports avec au moins 5 000 vols)",
         "tableau": pd.DataFrame(lignes),
     }
 
 
 def outil_compagnies(n, ordre):
-    # Lit stats_airline, calcul?e par le module retards (membre 2)
+    # Lit stats_airline, calculée par le module retards (membre 2)
     db = config.get_mongo()
     if not stats_disponibles(db):
         return MESSAGE_STATS
@@ -207,7 +207,7 @@ def outil_compagnies(n, ordre):
     lignes = list(db.stats_airline.aggregate(pipeline))
     qualite = "les plus en retard" if sens == -1 else "les plus ponctuelles"
     return {
-        "titre": f"Les {n} compagnies {qualite} ? l'arriv?e",
+        "titre": f"Les {n} compagnies {qualite} à l'arrivée",
         "tableau": pd.DataFrame(lignes),
     }
 
