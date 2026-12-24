@@ -21,13 +21,32 @@ Outils :
 - retards_aeroports : aéroports classés par retard moyen au départ. Paramètres : n (entier, 5 par défaut), ordre ("plus_retardes" ou "moins_retardes")
 - compagnies : compagnies classées par retard moyen à l'arrivée. Paramètres : n, ordre
 - info_route : statistiques de retard d'une liaison. Paramètres : origine, destination (codes IATA à 3 lettres)
-- itineraire : meilleurs trajets entre deux aéroports. Paramètres : origine, destination (codes IATA)
+- itineraire : meilleurs trajets, routes, chemins ou vols entre deux lieux. Paramètres : origine, destination (codes IATA)
 - hubs : aéroports avec le plus de destinations directes. Paramètres : n
 
-Convertis les noms de villes en codes IATA (Chicago = ORD, New York = JFK, Los Angeles = LAX, Seattle = SEA).
-Format exact : {"outil": "...", "parametres": {...}}
-Si aucun outil ne convient : {"outil": "aucun", "parametres": {}}"""
+Règles :
+- Convertis les villes en codes IATA, toujours en majuscules (Chicago = ORD, New York = JFK, Los Angeles = LAX, Seattle = SEA).
+- Si la question cite un pays, prends l'aéroport principal du pays (Danemark = CPH, France = CDG, Tunisie = TUN, Allemagne = FRA).
+- Une demande de route, de trajet, de chemin ou de vol entre deux lieux est toujours l'outil itineraire.
+- Utilise "aucun" seulement pour une salutation ou une question sans rapport avec les vols.
 
+Exemples :
+Question : trajet de Chicago à Seattle
+{"outil": "itineraire", "parametres": {"origine": "ORD", "destination": "SEA"}}
+Question : find me a route from jfk to denmark
+{"outil": "itineraire", "parametres": {"origine": "JFK", "destination": "CPH"}}
+Question : retard moyen entre LAX et JFK
+{"outil": "info_route", "parametres": {"origine": "LAX", "destination": "JFK"}}
+Question : les 3 aéroports les plus en retard
+{"outil": "retards_aeroports", "parametres": {"n": 3, "ordre": "plus_retardes"}}
+Question : quelle compagnie est la plus ponctuelle
+{"outil": "compagnies", "parametres": {"n": 5, "ordre": "moins_retardes"}}
+Question : les aéroports les plus connectés
+{"outil": "hubs", "parametres": {"n": 5}}
+Question : hello
+{"outil": "aucun", "parametres": {}}
+
+Format exact : {"outil": "...", "parametres": {...}}"""
 
 # ==================================================
 # 1. COMPRENDRE LA QUESTION
@@ -44,7 +63,7 @@ def comprendre_avec_ollama(question):
             ],
             "format": "json",
             "stream": False,
-            "options": {"temperature": 0},
+            "options": {"temperature": 1},
         },
         timeout=180,
     )

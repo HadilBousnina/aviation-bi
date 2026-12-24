@@ -1,4 +1,4 @@
-# Mise en place des bases (MongoDB et Neo4j)
+﻿# Mise en place des bases (MongoDB et Neo4j)
 
 Ce dossier recrée, sur n'importe quelle machine, les deux bases du projet Aviation BI à partir des fichiers de `data/processed/`. Il y a deux méthodes qui donnent le même résultat.
 
@@ -12,7 +12,7 @@ Ce dossier recrée, sur n'importe quelle machine, les deux bases du projet Aviat
 
 ## Prérequis
 
-1. Cloner le dépôt, activer l'environnement Python et installer les paquets : `pip install pymongo neo4j python-dotenv pandas`.
+1. Cloner le dépôt, activer l'environnement Python et installer les paquets : `pip install -r requirements.txt`.
 2. Télécharger le vrai fichier des vols (605 Mo) : `git lfs install` puis `git lfs pull`. Sa taille doit être d'environ 605 140 651 octets.
 3. Copier `setup/.env.example` en `.env` à la racine du dépôt et remplir les valeurs.
 4. MongoDB et Neo4j doivent être démarrés sur la machine.
@@ -49,3 +49,4 @@ Les scripts de `ingestion/` produisent les mêmes bases. Ce dossier ajoute :
 - des index MongoDB (aucun n'existait) ;
 - des contraintes Neo4j sur `Airport` et `Airline` (sans elles, l'import des routes est très lent) ;
 - la collection `route_stats` et les liaisons `CONNECTS`, utilisées par les itinéraires.
+
