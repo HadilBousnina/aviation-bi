@@ -148,56 +148,66 @@ def nettoyer(params):
 # 3. LES OUTILS (requêtes fixes, en lecture seule)
 # ==================================================
 
+MESSAGE_STATS = {
+    "titre": "Statistiques absentes",
+    "texte": "Lance `py retards/build.py` pour calculer les statistiques de retard (module du membre 2).",
+}
+
+
+def stats_disponibles(db):
+    return (db.stats_airline.estimated_document_count() > 0
+            and db.stats_airport.estimated_document_count() > 0)
+
+
 def outil_retards_aeroports(n, ordre):
+    # Lit stats_airport, calcul?e par le module retards (membre 2)
+    db = config.get_mongo()
+    if not stats_disponibles(db):
+        return MESSAGE_STATS
     sens = -1 if ordre == "plus_retardes" else 1
     pipeline = [
-        {"$match": {"avg_dep_delay": {"$ne": None}}},
-        {"$group": {
-            "_id": "$origin",
-            "vols": {"$sum": "$flights"},
-            "somme": {"$sum": {"$multiply": ["$flights", "$avg_dep_delay"]}},
-        }},
-        {"$match": {"vols": {"$gte": 5000}}},
+        {"$match": {"departures.flights": {"$gte": 5000}, "departures.avg_dep_delay": {"$ne": None}}},
         {"$project": {
             "_id": 0,
             "aeroport": "$_id",
-            "vols": 1,
-            "retard_moyen_depart_min": {"$round": [{"$divide": ["$somme", "$vols"]}, 1]},
+            "nom": "$name",
+            "vols": "$departures.flights",
+            "retard_moyen_depart_min": "$departures.avg_dep_delay",
         }},
         {"$sort": {"retard_moyen_depart_min": sens}},
         {"$limit": n},
     ]
-    lignes = list(config.get_mongo().route_stats.aggregate(pipeline))
+    lignes = list(db.stats_airport.aggregate(pipeline))
     qualite = "les plus en retard" if sens == -1 else "les plus ponctuels"
     return {
-        "titre": f"Les {n} aéroports {qualite} au départ (aéroports avec au moins 5 000 vols)",
+        "titre": f"Les {n} a?roports {qualite} au d?part (a?roports avec au moins 5 000 vols)",
         "tableau": pd.DataFrame(lignes),
     }
 
 
 def outil_compagnies(n, ordre):
+    # Lit stats_airline, calcul?e par le module retards (membre 2)
+    db = config.get_mongo()
+    if not stats_disponibles(db):
+        return MESSAGE_STATS
     sens = -1 if ordre == "plus_retardes" else 1
     pipeline = [
-        {"$group": {
-            "_id": "$AIRLINE",
-            "vols": {"$sum": 1},
-            "retard": {"$avg": "$ARR_DELAY"},
-            "annulations": {"$avg": "$CANCELLED"},
-        }},
+        {"$match": {"avg_arr_delay": {"$ne": None}}},
         {"$project": {
             "_id": 0,
-            "compagnie": "$_id",
-            "vols": 1,
-            "retard_moyen_arrivee_min": {"$round": ["$retard", 1]},
-            "annulations_pct": {"$round": [{"$multiply": ["$annulations", 100]}, 1]},
+            "compagnie": "$name",
+            "vols": "$flights",
+            "retard_moyen_arrivee_min": "$avg_arr_delay",
+            "ponctualite_pct": {"$round": [{"$multiply": ["$ontime_rate", 100]}, 1]},
+            "annulations_pct": {"$round": [{"$multiply": ["$cancel_rate", 100]}, 1]},
         }},
         {"$sort": {"retard_moyen_arrivee_min": sens}},
         {"$limit": n},
     ]
-    lignes = list(config.get_mongo().flights.aggregate(pipeline, allowDiskUse=True))
+    lignes = list(db.stats_airline.aggregate(pipeline))
     qualite = "les plus en retard" if sens == -1 else "les plus ponctuelles"
     return {
-        "titre": f"Les {n} compagnies {qualite} à l'arrivée",
+        "titre": f"Les {n} compagnies {qualite} ? l'arriv?e",
         "tableau": pd.DataFrame(lignes),
     }
 
