@@ -1,5 +1,6 @@
 """Recherche d'itinéraires : Neo4j trouve les trajets, MongoDB donne le détail des retards."""
 import config
+from datetime import datetime, timezone
 
 # Hypothèses du temps estimé
 KMH = 800.0          # vitesse moyenne d'un avion (km/h)
@@ -98,3 +99,37 @@ def stats_compagnies(origine, destination, min_vols=20):
         {"$sort": {"retard_moyen": 1}},
     ]
     return list(config.get_mongo().flights.aggregate(pipeline))
+
+def enregistrer_recherche(origine, destination, critere, max_troncons, itineraires, retard_defaut):
+    """MongoDB : garde une trace de chaque recherche (historique)."""
+    document = {
+        "date": datetime.now(timezone.utc),
+        "origine": origine,
+        "destination": destination,
+        "critere": critere,
+        "max_troncons": max_troncons,
+        "nb_itineraires": len(itineraires),
+    }
+    if itineraires:
+        meilleur = itineraires[0]
+        resume = resumer(meilleur, retard_defaut)
+        document["meilleur_trajet"] = [e["iata"] for e in meilleur["escales"]]
+        document["km"] = round(resume["km"])
+        document["minutes_estimees"] = round(resume["minutes"])
+    config.get_mongo().search_history.insert_one(document)
+
+
+def dernieres_recherches(n=10):
+    return list(config.get_mongo().search_history.find({}, {"_id": 0}).sort("date", -1).limit(n))
+
+
+def routes_populaires(n=5):
+    pipeline = [
+        {"$group": {
+            "_id": {"origine": "$origine", "destination": "$destination"},
+            "recherches": {"$sum": 1},
+        }},
+        {"$sort": {"recherches": -1}},
+        {"$limit": n},
+    ]
+    return list(config.get_mongo().search_history.aggregate(pipeline))

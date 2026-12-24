@@ -65,6 +65,9 @@ if st.button("Chercher", type="primary"):
             itineraires = routing.trouver_itineraires(
                 origine, destination, max_troncons, critere, k, retard_defaut
             )
+        routing.enregistrer_recherche(
+            origine, destination, critere, max_troncons, itineraires, retard_defaut
+        )
         st.session_state["resultat"] = (itineraires, retard_defaut)
 
 resultat = st.session_state.get("resultat")
@@ -131,3 +134,33 @@ if resultat:
                             st.dataframe(tableau, hide_index=True)
                         else:
                             st.info("Pas assez de vols dans les données (liaison hors États-Unis ou très rare).")
+
+# ----- Historique (MongoDB) -----
+st.divider()
+st.subheader("Historique des recherches (MongoDB)")
+
+populaires = routing.routes_populaires(5)
+if populaires:
+    st.write(
+        "**Routes les plus recherchées :** "
+        + ", ".join(
+            f"{p['_id']['origine']} → {p['_id']['destination']} ({p['recherches']})"
+            for p in populaires
+        )
+    )
+
+historique = routing.dernieres_recherches(10)
+if historique:
+    lignes = []
+    for h in historique:
+        lignes.append({
+            "Date (UTC)": h["date"].strftime("%d/%m/%Y %H:%M"),
+            "Départ": h["origine"],
+            "Arrivée": h["destination"],
+            "Critère": h["critere"],
+            "Meilleur trajet": " → ".join(h.get("meilleur_trajet", [])) or "aucun",
+            "Temps estimé": routing.format_duree(h["minutes_estimees"]) if "minutes_estimees" in h else "",
+        })
+    st.dataframe(pd.DataFrame(lignes), hide_index=True)
+else:
+    st.info("Aucune recherche enregistrée pour le moment.")
