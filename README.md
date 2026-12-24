@@ -32,15 +32,16 @@ Les vols ne couvrent que les États-Unis. Le réseau mondial vient d'OpenFlights
 2. Environnement Python : `pip install -r requirements.txt`
 3. Copier `setup/.env.example` en `.env` et remplir les valeurs.
 4. Charger les bases : voir `setup/README.md`.
-5. Vérifier : `py app/check.py`
-6. Lancer l'application : `streamlit run app/Home.py`
+5. Calculer les statistiques de retard (membre 2) : `py retards/build.py`
+6. Vérifier : `py app/check.py`
+7. Lancer l'application : `streamlit run app/Home.py`
 
 ## Équipe et modules
 
 | Membre | Module | Pages / dossiers |
 |---|---|---|
 | 1 | Ingestion et modèle de données | `ingestion/` |
-| 2 | Analyse des retards (à compléter) | `app/pages/2_Retards.py` |
+| 2 | Analyse des retards | `retards/`, `app/pages/1_Retards.py` |
 | 3 | Analyse du réseau et géographie (à compléter) | `app/pages/3_Reseau.py` |
 | 4 | Application, itinéraires, assistant | `app/Home.py`, `app/pages/4_Itineraires.py`, `app/pages/5_Assistant.py` |
 
@@ -52,3 +53,5 @@ Les vols ne couvrent que les États-Unis. Le réseau mondial vient d'OpenFlights
 ## Limites
 
 Réseau OpenFlights de 2014, vols américains seulement, temps de trajet estimé de façon simplifiée, pas de prévision des retards.
+
+
