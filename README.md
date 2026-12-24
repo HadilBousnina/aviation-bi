@@ -1,74 +1,54 @@
-# Module Ingestion — Aviation BI
+﻿# Aviation BI : réseau aérien et retards de vols
 
-## 1. Objectif
+Projet du cours Advanced BI (ENSI). Plateforme d'analyse du transport aérien qui combine **MongoDB** (vols, statistiques de retard) et **Neo4j** (réseau d'aéroports).
 
-Ce module assure l'exploration, le nettoyage, la préparation et le chargement des données aériennes dans MongoDB et Neo4j.
+## Architecture
 
-## 2. Sources de données
-
-| Dataset | Description |
+| Couche | Rôle |
 |---|---|
-| airports.dat | Informations sur les aéroports |
-| airlines.dat | Informations sur les compagnies aériennes |
-| routes.dat | Routes aériennes |
-| flights_sample_3m.csv | Historique de 3 millions de vols |
+| MongoDB `aviation_bi` | Collections `airports`, `airlines`, `routes`, `flights` (3 millions de vols) et `route_stats` (statistiques par paire d'aéroports) |
+| Neo4j | Nœuds `Airport`, `Airline`, `Carrier`, `Flight` ; relations `ROUTE`, `DEPARTS_FROM`, `ARRIVES_AT`, `OPERATES` et `CONNECTS` (une liaison par paire d'aéroports, avec distance, retard moyen, taux d'annulation) |
+| Application Streamlit | Pages d'analyse, d'itinéraires et assistant en langage naturel |
 
-## 3. Préparation des données
+## Données
 
-Le script `clean.py` réalise :
-- Le traitement des valeurs manquantes.
-- La conversion des types de données.
-- La suppression des doublons.
-- La vérification des codes aéroportuaires.
-- Le filtrage des routes invalides.
-- Le calcul des distances entre aéroports.
+- [OpenFlights](https://github.com/jpatokal/openflights/tree/master/data) : aéroports, compagnies et routes du monde (données de 2014).
+- [Flight Delay and Cancellation Dataset 2019-2023](https://www.kaggle.com/datasets/patrickzel/flight-delay-and-cancellation-dataset-2019-2023) : 3 millions de vols américains (du 01/01/2019 au 31/08/2023).
 
-Les données nettoyées sont enregistrées dans `data/processed/`.
+Les vols ne couvrent que les États-Unis. Le réseau mondial vient d'OpenFlights, sans statistique de retard.
 
-## 4. Chargement MongoDB
+## Structure du dépôt
 
-Base de données : `aviation_bi`
+| Dossier | Contenu |
+|---|---|
+| `ingestion/` | Nettoyage et premier chargement des données (membre 1) |
+| `setup/` | Scripts qui recréent les deux bases complètes : index, `route_stats`, `CONNECTS` |
+| `app/` | Application Streamlit |
+| `data/` | Données brutes et nettoyées (le gros fichier des vols est géré avec Git LFS) |
 
-| Collection | Documents |
-|---|---:|
-| airports | 6 074 |
-| airlines | 6 161 |
-| routes | 66 935 |
-| flights | 3 000 000 |
+## Démarrage rapide
 
-## 5. Chargement Neo4j
+1. `git clone`, puis `git lfs install` et `git lfs pull` (le fichier des vols pèse 605 Mo).
+2. Environnement Python : `pip install -r requirements.txt`
+3. Copier `setup/.env.example` en `.env` et remplir les valeurs.
+4. Charger les bases : voir `setup/README.md`.
+5. Vérifier : `py app/check.py`
+6. Lancer l'application : `streamlit run app/Home.py`
 
-Modèle de graphe :
+## Équipe et modules
 
-**Nœuds :**
-- Airport
-- Airline
-- Carrier
-- Flight
+| Membre | Module | Pages / dossiers |
+|---|---|---|
+| 1 | Ingestion et modèle de données | `ingestion/` |
+| 2 | Analyse des retards (à compléter) | `app/pages/2_Retards.py` |
+| 3 | Analyse du réseau et géographie (à compléter) | `app/pages/3_Reseau.py` |
+| 4 | Application, itinéraires, assistant | `app/Home.py`, `app/pages/4_Itineraires.py`, `app/pages/5_Assistant.py` |
 
-**Relations :**
-- DEPARTS_FROM
-- ARRIVES_AT
-- OPERATES
-- ROUTE
+## Fonctionnalités de l'application
 
-### Résultats
+- **Itinéraires** : meilleurs trajets entre deux aéroports (jusqu'à 3 vols), triés par temps estimé (distance, retard moyen, escales) ou par distance. Les retards et les compagnies viennent de MongoDB, les chemins de Neo4j.
+- **Assistant** : questions en français ou en anglais. Un modèle local (Ollama) choisit parmi 5 requêtes fixes en lecture seule ; sans Ollama, des règles simples prennent le relais.
 
-| Élément | Nombre |
-|---|---:|
-| Nœuds Airport | 6 074 |
-| Nœuds Airline | 6 161 |
-| Nœuds Carrier | 18 |
-| Nœuds Flight | 3 000 000 |
-| Relations ROUTE | 66 935 |
-| Relations DEPARTS_FROM | 3 000 000 |
-| Relations ARRIVES_AT | 3 000 000 |
-| Relations OPERATES | 3 000 000 |
+## Limites
 
-## 6. Scripts d'exécution
-
-```bash
-python ingestion/clean.py
-python ingestion/mongodb/load_data.py
-python ingestion/neo4j/load_graph.py
-```
+Réseau OpenFlights de 2014, vols américains seulement, temps de trajet estimé de façon simplifiée, pas de prévision des retards.
