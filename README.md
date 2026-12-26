@@ -1,4 +1,4 @@
-﻿# Aviation BI : réseau aérien et retards de vols
+# Aviation BI : réseau aérien et retards de vols
 
 Projet du cours Advanced BI (ENSI). Plateforme d'analyse du transport aérien qui combine **MongoDB** (vols, statistiques de retard) et **Neo4j** (réseau d'aéroports).
 
@@ -23,6 +23,8 @@ Les vols ne couvrent que les États-Unis. Le réseau mondial vient d'OpenFlights
 |---|---|
 | `ingestion/` | Nettoyage et premier chargement des données (membre 1) |
 | `setup/` | Scripts qui recréent les deux bases complètes : index, `route_stats`, `CONNECTS` |
+| `retards/` | Statistiques de retard (membre 2) |
+| `reseau/` | Analyse du réseau et requêtes géographiques (membre 3) |
 | `app/` | Application Streamlit |
 | `data/` | Données brutes et nettoyées (le gros fichier des vols est géré avec Git LFS) |
 
@@ -33,8 +35,9 @@ Les vols ne couvrent que les États-Unis. Le réseau mondial vient d'OpenFlights
 3. Copier `setup/.env.example` en `.env` et remplir les valeurs.
 4. Charger les bases : voir `setup/README.md`.
 5. Calculer les statistiques de retard (membre 2) : `py retards/build.py`
-6. Vérifier : `py app/check.py`
-7. Lancer l'application : `streamlit run app/Home.py`
+6. Calculer les scores du réseau (membre 3) : `py reseau/build.py` (le plugin Graph Data Science doit être installé dans Neo4j)
+7. Vérifier : `py app/check.py`
+8. Lancer l'application : `streamlit run app/Home.py`
 
 ## Équipe et modules
 
@@ -42,7 +45,7 @@ Les vols ne couvrent que les États-Unis. Le réseau mondial vient d'OpenFlights
 |---|---|---|
 | 1 | Ingestion et modèle de données | `ingestion/` |
 | 2 | Analyse des retards | `retards/`, `app/pages/1_Retards.py` |
-| 3 | Analyse du réseau et géographie (à compléter) | `app/pages/3_Reseau.py` |
+| 3 | Analyse du réseau (GDS) et requêtes géographiques | `app/pages/3_Reseau.py` |
 | 4 | Application, itinéraires, assistant | `app/Home.py`, `app/pages/4_Itineraires.py`, `app/pages/5_Assistant.py` |
 
 ## Fonctionnalités de l'application
@@ -53,5 +56,6 @@ Les vols ne couvrent que les États-Unis. Le réseau mondial vient d'OpenFlights
 ## Limites
 
 Réseau OpenFlights de 2014, vols américains seulement, temps de trajet estimé de façon simplifiée, pas de prévision des retards.
+
 
 

@@ -1,4 +1,4 @@
-﻿# Mise en place des bases (MongoDB et Neo4j)
+# Mise en place des bases (MongoDB et Neo4j)
 
 Ce dossier recrée, sur n'importe quelle machine, les deux bases du projet Aviation BI à partir des fichiers de `data/processed/`. Il y a deux méthodes qui donnent le même résultat.
 
